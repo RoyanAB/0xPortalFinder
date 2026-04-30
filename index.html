@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+        <meta name="viewport" content="user-scalable=no"/>
+        <title>My Little End Gateway</title>
+  		<style type="text/css" media="screen">
+body { background:#eee; margin:0; }
+#map {
+	position:fixed;
+	top:0%; left:0%; width:100%; height:100%; background:#555;
+}
+div {
+    color:lightgreen;
+}
+pre {
+    color:lightgreen;
+}
+#console {
+    display: flex;
+    flex-direction: column-reverse;
+	position:fixed;
+	top:5px; left:5px; width:300px; height:400px;
+	border:5px solid lightgreen;
+    resize: both;
+    overflow: auto;
+    background:rgba(0.0, 0.0, 0.0, 0.6);
+	z-index:2;
+    font-family:monospace;
+}
+#output {
+	overflow:scroll;
+}
+#input {
+    background-color: rgba(127,255,127,0.2);
+    color: lightgreen;
+    font-size: 1.0em;
+}
+#markers {
+    position:fixed;
+    bottom:1%;
+    right:1%;
+    z-index:1;
+}
+  		</style>
+    </head>
+	<body>
+    	<canvas id="map"> </canvas>
+    	<div id="console">
+            <input id="input" type="text"></input>
+            <pre id="output"></pre>
+        </div>
+        <div id="markers"></div>
+    	<script src="portal-finder.js"> </script>
+        <script>var endmap = Module();</script>
+	</body>
+</html>
