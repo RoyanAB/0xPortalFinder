@@ -1,4 +1,5 @@
 /* Readable Minecraft 1.12 End gateway/search core. */
+// Reference TheEndChunkGenerator.java
 (function (root) {
   "use strict";
   if (!root.PortalRoute && typeof require === "function") require("./portal-route.js");
@@ -167,12 +168,26 @@
     return t2 * t2 * gradients[hash % 12];
   }
 
-  function gatewayRoll(x, z) {
-    const random = new JavaRandom(BigInt(x) * 341873128712n + BigInt(z) * 132897987541n);
-    if (random.nextInt(5) !== 0 || random.nextInt(700) !== 0) return null;
-    const rawX = random.nextInt(16), rawZ = random.nextInt(16);
-    return { x, z, localX: (rawX + 8) & 15, height: random.nextInt(7) + 4,
-      localZ: (rawZ + 8) & 15, quadrant: (rawX > 7 ? 1 : 0) | (rawZ < 8 ? 0 : 2) };
+  // gateway check for a given chunk
+  function gatewayRoll(cX, cZ) {
+    // getChunk's this.random.setSeed()
+    // The chunk must be populated immediately after generation, without any other chunks manipulating
+    // the rng by generating or populating.
+    const random = new JavaRandom(BigInt(cX) * 341873128712n + BigInt(cZ) * 132897987541n);
+
+    // populateChunk, islandNoise > 40.0F
+    // int chorusFlowerCount = this.random.nextInt(5);
+    // assume chorusFlowerCount == 0, otherwise chorus flower placement advances RNG
+    if (random.nextInt(5) !== 0) return null;
+
+    // 1/700 chance of having an end gateway
+    if (random.nextInt(700) !== 0) return null;
+
+    // calculate end gateway placement
+    const offsetX = random.nextInt(16);
+    const offsetZ = random.nextInt(16);
+    return { x: cX, z: cZ, localX: (offsetX + 8) & 15, height: random.nextInt(7) + 4,
+      localZ: (offsetZ + 8) & 15, quadrant: (offsetX > 7 ? 1 : 0) | (offsetZ < 8 ? 0 : 2) };
   }
 
   /* The worker's reachable texture is an RGBA overlay.  Its path solver
