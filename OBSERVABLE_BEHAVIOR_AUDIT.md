@@ -1,3 +1,4 @@
+<ai>
 # Observable behavior audit
 
 The original compiled site is preserved in Git commit
@@ -55,3 +56,5 @@ individual edge pixels are not required to match.
 - No progress counters or per-candidate search dumps are emitted by the UI.
 - The yellow terrain is painted before the real chunk grid. The +8 population
   offset never creates an accidental half-chunk grid line.
+
+</ai>

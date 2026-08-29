@@ -27,29 +27,32 @@
       <input id="coordinate-z" type="text" inputmode="numeric" autocomplete="off" aria-label="Z coordinate">
     </form>
 
-    <details id="options">
-      <summary>options</summary>
-      <label>
-        <input id="show-seed-gateways" type="checkbox" checked>
-        show only gateways that can generate on this seed
-      </label>
-      <label>
-        <input id="show-relative-coordinates" type="checkbox">
-        show chunk-relative placement coordinates
-      </label>
-      <label>
-        <input id="show-populating-chunk-gateways" type="checkbox">
-        show gateways that place in the populating chunk (NW)
-      </label>
-      <label>
-        <input id="allow-blocked-chorus" type="checkbox">
-        show gateways requiring blocked chorus flowers
-      </label>
-      <label>
-        <input id="show-closest-gateway-distance" type="checkbox" checked>
-        show distance to closest gateway
-      </label>
-    </details>
+    <div id="options-container">
+      <details id="options">
+        <summary>options</summary>
+        <label>
+          <input id="show-seed-gateways" type="checkbox" checked>
+          show only gateways that can generate on this seed
+        </label>
+        <label>
+          <input id="show-relative-coordinates" type="checkbox">
+          show chunk-relative placement coordinates
+        </label>
+        <label>
+          <input id="show-populating-chunk-gateways" type="checkbox">
+          show gateways that place in the populating chunk (NW)
+        </label>
+        <label>
+          <input id="allow-blocked-chorus" type="checkbox">
+          show gateways requiring blocked chorus flowers
+        </label>
+        <label>
+          <input id="show-closest-gateway-distance" type="checkbox" checked>
+          show distance to closest gateway
+        </label>
+      </details>
+      <a id="readme-link" href="README.md" target="_blank" rel="noopener">README</a>
+    </div>
 
     <section id="console">
       <input id="input" type="text" aria-label="Command">

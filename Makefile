@@ -8,7 +8,7 @@ EMSCRIPTEN_EXPORTS = '["_end_random_seed","_end_random_next_int","_end_noise_see
 site:
 	rm -rf dist
 	mkdir -p dist
-	cp index.html style.css portal-route.js portal-gateway.js portal-core.js portal-scheduler.js portal-worker.js portal-finder-ui.js dist/
+	cp README.md index.html style.css portal-route.js portal-gateway.js portal-core.js portal-scheduler.js portal-worker.js portal-finder-ui.js dist/
 
 full-site: site
 

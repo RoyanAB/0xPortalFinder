@@ -1,3 +1,4 @@
+<ai>
 # Build
 
 The current site is a static JavaScript application. It does not require
@@ -24,3 +25,5 @@ only; they are not needed to build or run the readable site and are not
 committed. The readable worker
 reproduces the original packed worker's visible RGB and default RGBA tile
 outputs without depending on generated glue.
+
+</ai>
