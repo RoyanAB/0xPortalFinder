@@ -1,5 +1,5 @@
 /* Structured worker for the readable gateway finder. */
-importScripts("portal-route.js", "portal-core.js");
+importScripts("portal-route.js", "portal-gateway.js", "portal-core.js");
 let activeRequest = 0;
 self.onmessage = (event) => {
   const message = event.data || {};
@@ -14,7 +14,7 @@ self.onmessage = (event) => {
     if (width <= 0 || height <= 0 || width > 4096 || height > 4096)
       throw new Error("invalid map dimensions");
     if (message.type === "search") {
-      const candidates = self.PortalCore.scan(BigInt(message.seed), minX, minZ, width, height);
+      const candidates = self.PortalCore.scan(minX, minZ, width, height);
       if (activeRequest === requestId) self.postMessage({ type: "result", requestId, candidates });
       return;
     }

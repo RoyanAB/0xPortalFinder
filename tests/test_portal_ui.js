@@ -106,7 +106,7 @@ contextGlobal.Worker = class {
 };
 
 vm.createContext(contextGlobal);
-for (const file of ["portal-route.js", "portal-core.js", "portal-scheduler.js", "portal-finder-ui.js"])
+for (const file of ["portal-route.js", "portal-gateway.js", "portal-core.js", "portal-scheduler.js", "portal-finder-ui.js"])
   vm.runInContext(fs.readFileSync(file, "utf8"), contextGlobal, { filename: file });
 
 const app = contextGlobal.endGatewayFinder;

@@ -19,11 +19,11 @@ const view = renderView(0n, -1998, -247, 1, 1, 1);
 assert.deepStrictEqual(view.candidates, [gatewayRoll(-1998, -247)]);
 assert.strictEqual(view.terrain.length, 1);
 assert.strictEqual(view.terrain[0], 1);
-assert.deepStrictEqual(scan(0n, -1998, -247, 1, 1), view.candidates);
+assert.deepStrictEqual(scan(-1998, -247, 1, 1), view.candidates);
 
 /* Exact candidate order and fields from the original seed-0 browser output
  * for the complete [-200,0) x [-200,0) chunk window. */
-assert.deepStrictEqual(scan(0n, -200, -200, 200, 200), [
+assert.deepStrictEqual(scan(-200, -200, 200, 200), [
   { x: -150, z: -174, localX: 10, height: 7, localZ: 7, quadrant: 2 },
   { x: -40, z: -168, localX: 0, height: 8, localZ: 9, quadrant: 1 },
   { x: -63, z: -167, localX: 15, height: 9, localZ: 10, quadrant: 0 },

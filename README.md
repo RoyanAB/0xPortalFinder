@@ -95,9 +95,10 @@ source tree. The site is rebuilt from the readable JavaScript sources above.
 
 ## Source layout
 
-- `portal-core.js` — Java Random, 1.12 simplex/island noise, gateway placement,
-  area scanning, terrain-view generation, and the worker's RGBA reachability
-  overlay. Red overlay chunks are priority zero chunks.
+- `portal-gateway.js` — Java `Random`, 1.12 simplex/island noise, gateway
+  placement, area scanning, and End island masks.
+- `portal-core.js` — terrain-view generation, worker's RGBA reachability overlay.
+  Red overlay chunks are priority zero chunks.
 - `portal-route.js` — exact high-level reconstruction of the native
   hash-aligned flying-machine traversal and 900-gametick availability bitmap.
 - `portal-scheduler.js` — readable timing grammar and the recovered
