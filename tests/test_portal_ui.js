@@ -240,6 +240,23 @@ assert.strictEqual(gatewayLabel.style.top, "1272px");
 assert.strictEqual(gatewayLabel.style.transform, "none");
 assert.ok(markers.children.some((child) => child.className === "map-marker"),
   "edge coordinate labels must follow grid lines");
+fills.length = 0;
+pathSegments.length = 0;
+gatewayLabel.dispatch("mouseenter");
+assert.ok(fills.some(([color, x, z, width, height]) =>
+  color === "rgba(160,64,224,0.65)" && x === -216 && z === 1280 &&
+  width === 16 && height === 16),
+  "hovering gateway text must fill its +8,+8 population area");
+assert.deepStrictEqual(
+  pathSegments.filter(([color]) => color === "#ffff80"),
+  [
+    ["#ffff80", 2, -224, 1272, -208, 1272],
+    ["#ffff80", 2, -208, 1272, -208, 1288],
+    ["#ffff80", 2, -208, 1288, -224, 1288],
+    ["#ffff80", 2, -224, 1288, -224, 1272],
+  ],
+  "hovering gateway text must outline its populating chunk");
+gatewayLabel.dispatch("mouseleave");
 
 /* The optional distance overlay uses the closest eligible gateway's exact
  * placement coordinate and draws one Euclidean route plus both Manhattan

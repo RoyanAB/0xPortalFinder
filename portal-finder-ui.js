@@ -51,6 +51,7 @@
     viewLoading: false,
     responseReceived: false,
     fallbackStarted: false,
+    hoveredGatewayKey: null,
   };
   const labelElements = new Map();
   const iconElements = new Map();
@@ -119,6 +120,47 @@
       blockX: marker.x * 16 + offsetX,
       blockZ: marker.z * 16 + offsetZ,
     };
+  }
+
+  function gatewayKey(marker) {
+    return `${marker.x},${marker.z},${marker.localX},${marker.height},${marker.localZ},${marker.quadrant}`;
+  }
+
+  function hoveredGatewayPlacement() {
+    if (!state.hoveredGatewayKey) return null;
+    for (const marker of state.candidates) {
+      if (gatewayKey(marker) !== state.hoveredGatewayKey) continue;
+      const placement = gatewayPlacement(marker);
+      if (!placement) return null;
+      return { marker, placement };
+    }
+    return null;
+  }
+
+  function drawHoveredGatewayArea() {
+    const hovered = hoveredGatewayPlacement();
+    if (!hovered) return;
+    const [cornerX, cornerZ] = chunkToPixel(hovered.marker.x, hovered.marker.z);
+    context.fillStyle = "rgba(160,64,224,0.65)";
+    context.fillRect(cornerX + state.scale / 2, cornerZ + state.scale / 2,
+      state.scale, state.scale);
+  }
+
+  function drawHoveredGatewayOutline() {
+    const hovered = hoveredGatewayPlacement();
+    if (!hovered) return;
+    const [cornerX, cornerZ] = chunkToPixel(hovered.marker.x, hovered.marker.z);
+    const edgeX = cornerX + state.scale;
+    const edgeZ = cornerZ + state.scale;
+    context.strokeStyle = "#ffff80";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(cornerX, cornerZ);
+    context.lineTo(edgeX, cornerZ);
+    context.lineTo(edgeX, edgeZ);
+    context.lineTo(cornerX, edgeZ);
+    context.lineTo(cornerX, cornerZ);
+    context.stroke();
   }
 
   function drawTerrain() {
@@ -339,7 +381,7 @@
       // localX/localZ are the gateway's coordinates within the chunk it is placed in.
       const portalX = showRelativeCoordinates ? marker.localX : placement.blockX;
       const portalZ = showRelativeCoordinates ? marker.localZ : placement.blockZ;
-      const key = `${marker.x},${marker.z},${marker.localX},${marker.height},${marker.localZ},${marker.quadrant}`;
+      const key = gatewayKey(marker);
       visibleLabels.add(key);
 
       if (state.scale >= 4) {
@@ -390,6 +432,15 @@
       if (!label) {
         label = document.createElement("div");
         label.className = "map-overlay";
+        label.addEventListener("mouseenter", () => {
+          state.hoveredGatewayKey = key;
+          draw();
+        });
+        label.addEventListener("mouseleave", () => {
+          if (state.hoveredGatewayKey !== key) return;
+          state.hoveredGatewayKey = null;
+          draw();
+        });
         label.textContent = visibleLines.join("\n");
         markerRoot.appendChild(label);
         labelElements.set(key, label);
@@ -416,6 +467,8 @@
         iconElements.delete(key);
       }
     }
+    if (state.hoveredGatewayKey && !visibleLabels.has(state.hoveredGatewayKey))
+      state.hoveredGatewayKey = null;
   }
 
   function drawClosestGatewayLines() {
@@ -492,7 +545,9 @@
     drawTerrain();
     drawReachability();
     drawWorldBorder();
+    drawHoveredGatewayArea();
     drawGrid();
+    drawHoveredGatewayOutline();
     drawClosestGatewayLines();
     drawEdgeCoordinates();
     drawMarkers();
