@@ -230,6 +230,9 @@ int end_island_height_at_least_40(const end_noise *noise, int32_t chunk_x,
 {
     int64_t distance = (int64_t)chunk_x * chunk_x +
                        (int64_t)chunk_z * chunk_z;
+    /* The decompiled worker uses >= 40.0 for its rendered island mask. The
+     * Minecraft populateChunk gateway branch uses > 40.0F; the JavaScript
+     * site applies that stricter predicate in hasIslandHeight40(). */
     return distance > 4096 &&
            end_island_noise(noise, chunk_x, chunk_z, 1, 1) >= 40.0;
 }

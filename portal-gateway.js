@@ -107,8 +107,9 @@
       return height;
     }
 
+    // end gateways can only generate when greater than 1024 blocks from 0, 0 and islandNoise > 40
     hasIslandHeight40(x, z) {
-      return javaLongSquareSum(x, z) > 4096n && this.islandNoise(x, z, 1, 1) >= 40;
+      return javaLongSquareSum(x, z) > 4096n && this.islandNoise(x, z, 1, 1) > 40;
     }
 
     /* The decompiled worker evaluates this predicate independently for every
@@ -153,7 +154,7 @@
             const localX = f32(1 + (chunkX - island.x) * 2);
             const localZ = f32(1 + (chunkZ - island.z) * 2);
             const distance = floatSqrt(floatAdd(floatMul(localX, localX), floatMul(localZ, localZ)));
-            if (floatSub(100, floatMul(distance, island.radius)) >= 40)
+            if (floatSub(100, floatMul(distance, island.radius)) > 40)
               mask[(chunkZ - minZ) * width + chunkX - minX] = 1;
           }
         }

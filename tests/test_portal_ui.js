@@ -74,6 +74,8 @@ coordinateMode.value = "block";
 const coordinateX = new Element();
 const coordinateZ = new Element();
 const coordinateGo = new Element();
+const seedGatewayFilter = new Element();
+seedGatewayFilter.checked = true;
 const markers = new Element();
 const elements = {
   map: canvas, output, input, markers, "seed-form": seedForm, "seed-input": seedInput,
@@ -82,6 +84,7 @@ const elements = {
   "coordinate-x": coordinateX,
   "coordinate-z": coordinateZ,
   "coordinate-go": coordinateGo,
+  "show-seed-gateways": seedGatewayFilter,
 };
 const documentListeners = new Map();
 const windowListeners = new Map();
@@ -152,6 +155,12 @@ app.requestView();
 assert.ok(app.state.terrainTiles.some((tile) => [...tile.terrain].some(Boolean)));
 assert.ok(fills.some(([color]) => color === "rgb(100,100,50)"),
   "the Canvas renderer must paint the yellow population areas");
+assert.strictEqual(seedGatewayFilter.checked, true,
+  "seed gateway filtering should be enabled by default");
+/* The following rendering fixtures use hand-written candidates, so disable
+ * the seed filter until the dedicated filter regression below. */
+seedGatewayFilter.checked = false;
+seedGatewayFilter.dispatch("change");
 
 app.state.scale = 16;
 app.state.candidates = [{ x: -24, z: 72, localX: 11, height: 10, localZ: 7, quadrant: 2 }];
@@ -208,6 +217,30 @@ assert.strictEqual(gatewayLabel.style.top, "1272px");
 assert.strictEqual(gatewayLabel.style.transform, "none");
 assert.ok(markers.children.some((child) => child.className === "map-marker"),
   "edge coordinate labels must follow grid lines");
+
+/* The options menu hides RNG candidates that are outside the current seed's
+ * possible End terrain. The filter is enabled by default and can be disabled
+ * to inspect the unfiltered RNG candidates. */
+app.state.seed = 0n;
+app.state.candidates = [
+  { x: -80, z: -285, localX: 9, height: 8, localZ: 9, quadrant: 0 },
+  { x: -40, z: -168, localX: 0, height: 8, localZ: 9, quadrant: 1 },
+];
+seedGatewayFilter.checked = true;
+seedGatewayFilter.dispatch("change");
+assert.deepStrictEqual(
+  markers.children.filter((child) => child.className === "map-overlay")
+    .map((child) => child.textContent),
+  ["-40 -168 NE\nPortal: 0 8 9"],
+  "seed filtering should hide candidates outside the exact gateway-generation predicate");
+seedGatewayFilter.checked = false;
+seedGatewayFilter.dispatch("change");
+assert.strictEqual(
+  markers.children.filter((child) => child.className === "map-overlay").length, 2,
+  "disabling the option should restore all RNG candidates");
+seedGatewayFilter.checked = true;
+app.state.seed = 1n;
+app.state.candidates = [{ x: -24, z: 72, localX: 11, height: 10, localZ: 7, quadrant: 2 }];
 app.state.scale = 32;
 app.draw();
 assert.strictEqual(markers.children.find((child) => child.className === "map-overlay").textContent,

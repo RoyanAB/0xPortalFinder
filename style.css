@@ -31,6 +31,21 @@ div, pre { color: lightgreen; }
 #tp select { padding: 2px; }
 #tp button { padding: 2px 8px; cursor: pointer; }
 #tp button:hover { background-color: darkgreen; }
+#options {
+  position: fixed;
+  top: 5px;
+  right: 5px;
+  max-width: 270px;
+  padding: 5px 7px;
+  border: 2px solid lightgreen;
+  background: rgba(0, 0, 0, 0.75);
+  color: lightgreen;
+  z-index: 3;
+  font: 16px monospace;
+}
+#options summary { cursor: pointer; }
+#options label { display: block; margin-top: 6px; }
+#options input { accent-color: lightgreen; }
 #console {
   display: flex;
   flex-direction: column-reverse;

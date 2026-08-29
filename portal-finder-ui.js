@@ -13,6 +13,7 @@
   const coordinateX = document.getElementById("coordinate-x");
   const coordinateZ = document.getElementById("coordinate-z");
   const coordinateGo = document.getElementById("coordinate-go");
+  const seedGatewayFilter = document.getElementById("show-seed-gateways");
   const context = canvas.getContext("2d");
   let worker = null;
   try {
@@ -49,6 +50,8 @@
   };
   const labelElements = new Map();
   const edgeLabelElements = new Map();
+  let seedNoise = null;
+  let seedNoiseValue = null;
 
   function print(line) {
     console.log(line);
@@ -299,6 +302,16 @@
     }
     const quadrantNames = ["NW", "NE", "SW", "SE"];
     for (const marker of state.candidates) {
+      if (seedGatewayFilter?.checked) {
+        // update if state.seed changed
+        if (seedNoiseValue !== state.seed) {
+          seedNoise = core?.EndNoise ? new core.EndNoise(state.seed) : null;
+          seedNoiseValue = state.seed;
+        }
+        // populateChunk: the chunk must be outside central 1024 void and islandNoise must be > 40.0F
+        // for remote end gateways to generate.
+        if (seedNoise && !seedNoise.hasIslandHeight40(marker.x, marker.z)) continue;
+      }
       const key = `${marker.x},${marker.z},${marker.localX},${marker.height},${marker.localZ},${marker.quadrant}`;
       visibleLabels.add(key);
       const lines = [
@@ -763,6 +776,7 @@
   teleporter?.addEventListener("submit", teleportFromInputs);
   coordinateGo?.addEventListener("click", teleportFromInputs);
   coordinateMode?.addEventListener("change", syncTpCoordinates);
+  seedGatewayFilter?.addEventListener("change", draw);
   coordinateX?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") teleportFromInputs(event);
   });

@@ -30,8 +30,13 @@ Based off of `TheEndChunkGenerator.java`.
   other chunks generated or populated in-between** for consistency. (RNG manipulation is possible).
 - The map only checks chunks with `chorusFlowerCount == 0`, so chorus fruit placement RNG does not
   affect the calculation.
-- The **seed-specific** yellow areas represent chunks with `islandNoise >= 40.0F`, and they are the
-  only areas where end gateways can be placed.
+- The **seed-specific** yellow areas represent chunks *population areas* (offset +8 +8) with
+  `islandNoise > 40.0F`, and they are the only areas where end gateways can be placed.
+  - Original C used `>= 40.0F`, this is slightly wrong.
+
+## Options
+- `show only gateways that can generate on this seed`: disabling ignores the seed-specific
+  `chunkDistanceSquared > 4096L && islandNoise > 40.0F` filter that gateways require to spawn.
 
 ## Commands
 
