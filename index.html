@@ -8,6 +8,19 @@
   </head>
   <body>
     <canvas id="map"></canvas>
+
+    <form id="tp" aria-label="Coordinate teleporter">
+      <button id="coordinate-go" type="submit">tp</button>
+      <select id="coordinate-mode" aria-label="Coordinate type">
+        <option value="block">block</option>
+        <option value="chunk">chunk</option>
+      </select>
+      <label for="coordinate-x">X</label>
+      <input id="coordinate-x" type="text" inputmode="numeric" autocomplete="off" aria-label="X coordinate">
+      <label for="coordinate-z">Z</label>
+      <input id="coordinate-z" type="text" inputmode="numeric" autocomplete="off" aria-label="Z coordinate">
+    </form>
+
     <section id="console">
       <input id="input" type="text" aria-label="Command">
       <pre id="output"></pre>

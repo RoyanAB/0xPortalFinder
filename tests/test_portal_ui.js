@@ -66,8 +66,20 @@ context.stroke = function () {
 canvas.getContext = () => context;
 const output = new Element();
 const input = new Element();
+const teleporter = new Element();
+const coordinateMode = new Element();
+coordinateMode.value = "block";
+const coordinateX = new Element();
+const coordinateZ = new Element();
+const coordinateGo = new Element();
 const markers = new Element();
-const elements = { map: canvas, output, input, markers };
+const elements = {
+  map: canvas, output, input, markers, tp: teleporter,
+  "coordinate-mode": coordinateMode,
+  "coordinate-x": coordinateX,
+  "coordinate-z": coordinateZ,
+  "coordinate-go": coordinateGo,
+};
 const documentListeners = new Map();
 const windowListeners = new Map();
 
@@ -121,6 +133,8 @@ assert.strictEqual(output.textContent,
   "    boop\n");
 assert.ok(app.state.terrainTiles.length > 0);
 assert.strictEqual(app.state.scale, 4, "the opening view should use the original zoom");
+assert.deepStrictEqual([coordinateX.value, coordinateZ.value], ["0", "0"],
+  "the coordinate fields should start at the map center");
 /* The exact opening area is allowed to contain no islands. Exercise the
  * terrain path at the wider test view before checking its pixels. */
 app.state.scale = 1;
@@ -256,6 +270,29 @@ assert.strictEqual(app.state.centerZ, -1);
 assert.ok(operations.length > operationsBeforeDrag, "dragging must redraw before mouse-up");
 documentListeners.get("mouseup")({ button: 0, pageX: 108, pageY: 104 });
 assert.strictEqual(app.state.drag, null);
+assert.deepStrictEqual([coordinateX.value, coordinateZ.value], ["-32", "-16"],
+  "block coordinates should follow map dragging");
+
+coordinateMode.value = "chunk";
+coordinateMode.dispatch("change");
+assert.deepStrictEqual([coordinateX.value, coordinateZ.value], ["-2", "-1"],
+  "switching coordinate mode should preserve the map center");
+coordinateX.value = "30";
+coordinateZ.value = "-20";
+teleporter.dispatch("submit", { preventDefault() {} });
+assert.deepStrictEqual([app.state.centerX, app.state.centerZ], [30, -20],
+  "the chunk teleporter should center on the entered coordinates");
+assert.deepStrictEqual([coordinateX.value, coordinateZ.value], ["30", "-20"]);
+coordinateMode.value = "block";
+coordinateMode.dispatch("change");
+assert.deepStrictEqual([coordinateX.value, coordinateZ.value], ["480", "-320"],
+  "the block teleporter should display the chunk origin");
+coordinateX.value = "-321";
+coordinateZ.value = "479";
+coordinateGo.dispatch("click", { preventDefault() {} });
+assert.deepStrictEqual([app.state.centerX, app.state.centerZ], [-21, 29],
+  "block coordinates should use Minecraft floor division");
+assert.deepStrictEqual([coordinateX.value, coordinateZ.value], ["-336", "464"]);
 
 /* Wheel zoom keeps the world coordinate beneath the cursor stationary and
  * exposes exactly the eight original power-of-two levels. */

@@ -1,6 +1,33 @@
 body { background: #141428; margin: 0; overflow: hidden; }
 #map { display: block; position: fixed; inset: 0; width: 100%; height: 100%; background: #141428; }
 div, pre { color: lightgreen; }
+#tp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: fixed;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 7px;
+  border: 2px solid lightgreen;
+  background: rgba(0, 0, 0, 0.75);
+  color: lightgreen;
+  z-index: 3;
+  font: 16px monospace;
+}
+#tp input, #tp select, #tp button {
+  box-sizing: border-box;
+  min-height: 26px;
+  border: 1px solid lightgreen;
+  background: #182018;
+  color: lightgreen;
+  font: inherit;
+}
+#tp input { width: 10ch; padding: 2px 4px; }
+#tp select { padding: 2px; }
+#tp button { padding: 2px 8px; cursor: pointer; }
+#tp button:hover { background-color: darkgreen; }
 #console {
   display: flex;
   flex-direction: column-reverse;

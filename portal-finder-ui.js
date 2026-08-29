@@ -6,6 +6,11 @@
   const output = document.getElementById("output");
   const input = document.getElementById("input");
   const markerRoot = document.getElementById("markers");
+  const teleporter = document.getElementById("tp");
+  const coordinateMode = document.getElementById("coordinate-mode");
+  const coordinateX = document.getElementById("coordinate-x");
+  const coordinateZ = document.getElementById("coordinate-z");
+  const coordinateGo = document.getElementById("coordinate-go");
   const context = canvas.getContext("2d");
   let worker = null;
   try {
@@ -462,6 +467,35 @@
     return parseCommandInteger(value);
   }
 
+  function syncTpCoordinates() {
+    if (!coordinateMode || !coordinateX || !coordinateZ) return;
+    const chunkX = state.centerX;
+    const chunkZ = state.centerZ;
+    if (coordinateMode.value === "block") {
+      coordinateX.value = String(Math.floor(chunkX * 16));
+      coordinateZ.value = String(Math.floor(chunkZ * 16));
+    } else {
+      coordinateX.value = String(Math.floor(chunkX));
+      coordinateZ.value = String(Math.floor(chunkZ));
+    }
+  }
+
+  function setMapCenter(chunkX, chunkZ) {
+    state.centerX = chunkX;
+    state.centerZ = chunkZ;
+    syncTpCoordinates();
+  }
+
+  function teleportFromInputs(event) {
+    event?.preventDefault();
+    if (!coordinateMode || !coordinateX || !coordinateZ) return;
+    try {
+      setViewFromCommand(coordinateMode.value, coordinateX.value, coordinateZ.value);
+    } catch (error) {
+      print(`Error: ${error.message}`);
+    }
+  }
+
   function setViewFromCommand(mode, xWord, zWord) {
     const divisor = mode === "block" ? 16 : 1;
     const currentX = state.centerX * divisor;
@@ -469,8 +503,7 @@
     const x = parseCoordinate(xWord, currentX);
     const z = parseCoordinate(zWord, currentZ);
     if (!Number.isFinite(x) || !Number.isFinite(z)) throw new Error("coordinates must be integers");
-    state.centerX = Math.floor(x / divisor);
-    state.centerZ = Math.floor(z / divisor);
+    setMapCenter(Math.floor(x / divisor), Math.floor(z / divisor));
     print(`Centering on chunk ${state.centerX} ${state.centerZ} (Block ${state.centerX * 16} ${state.centerZ * 16})`);
     requestView();
   }
@@ -670,8 +703,7 @@
     const worldX = state.centerX + cursorX / oldScale;
     const worldZ = state.centerZ + cursorZ / oldScale;
     state.scale = nextScale;
-    state.centerX = worldX - cursorX / nextScale;
-    state.centerZ = worldZ - cursorZ / nextScale;
+    setMapCenter(worldX - cursorX / nextScale, worldZ - cursorZ / nextScale);
     requestView();
   }, { passive: false });
 
@@ -683,8 +715,10 @@
   document.addEventListener("mousemove", (event) => {
     if (!state.drag) return;
     event.preventDefault();
-    state.centerX -= (event.pageX - state.drag.x) / state.scale;
-    state.centerZ -= (event.pageY - state.drag.y) / state.scale;
+    setMapCenter(
+      state.centerX - (event.pageX - state.drag.x) / state.scale,
+      state.centerZ - (event.pageY - state.drag.y) / state.scale,
+    );
     state.drag = { x: event.pageX, y: event.pageY };
     draw();
     /* Existing tiles are moved immediately by draw(). Once the viewport
@@ -709,6 +743,15 @@
     input.value = "";
     runCommand(command);
   });
+  teleporter?.addEventListener("submit", teleportFromInputs);
+  coordinateGo?.addEventListener("click", teleportFromInputs);
+  coordinateMode?.addEventListener("change", syncTpCoordinates);
+  coordinateX?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") teleportFromInputs(event);
+  });
+  coordinateZ?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") teleportFromInputs(event);
+  });
   window.addEventListener("resize", resize);
 
   /* Deliberately expose the small controller surface used by embedding pages
@@ -725,5 +768,6 @@
   print("    start <chunk-x|~> <chunk-z|~> <hashset-size>");
   print("    target <chunk-x> <chunk-z> [gametick-offset ['details']]");
   print("    boop");
+  syncTpCoordinates();
   resize();
 })();
