@@ -51,6 +51,7 @@
     fallbackStarted: false,
   };
   const labelElements = new Map();
+  const iconElements = new Map();
   const edgeLabelElements = new Map();
   let seedNoise = null;
   let seedNoiseValue = null;
@@ -297,9 +298,12 @@
 
   function drawMarkers() {
     const visibleLabels = new Set();
+    const visibleIcons = new Set();
     if (!markerRoot || !document.createElement) {
       for (const label of labelElements.values()) label.remove();
       labelElements.clear();
+      for (const icon of iconElements.values()) icon.remove();
+      iconElements.clear();
       return;
     }
     const quadrantNames = ["NW", "NE", "SW", "SE"];
@@ -324,6 +328,38 @@
       const portalZ = showRelativeCoordinates ? marker.localZ : marker.z * 16 + placementOffsetZ;
       const key = `${marker.x},${marker.z},${marker.localX},${marker.height},${marker.localZ},${marker.quadrant}`;
       visibleLabels.add(key);
+
+      if (state.scale >= 4) {
+        visibleIcons.add(key);
+        let icon = iconElements.get(key);
+        if (!icon) {
+          icon = document.createElement("span");
+          icon.className = "map-gateway-icon";
+          icon.style.position = "fixed";
+          icon.style.pointerEvents = "none";
+          const image = document.createElement("img");
+          image.alt = "End gateway";
+          image.draggable = false;
+          const fallback = document.createElement("span");
+          fallback.className = "map-gateway-icon__fallback";
+          fallback.textContent = "■";
+          fallback.style.display = "none";
+          image.addEventListener("error", () => {
+            image.style.display = "none";
+            fallback.style.display = "block";
+          });
+          image.src = "https://minecraft.wiki/images/Ender_Pearl_JE3_BE2.png";
+          icon.appendChild(image);
+          icon.appendChild(fallback);
+          markerRoot.appendChild(icon);
+          iconElements.set(key, icon);
+        }
+        const [portalPixelX, portalPixelZ] = chunkToPixel(
+          marker.x + placementOffsetX / 16, marker.z + placementOffsetZ / 16);
+        icon.style.left = `${portalPixelX}px`;
+        icon.style.top = `${portalPixelZ}px`;
+      }
+
       const lines = [
         `${marker.x} ${marker.z} ${quadrantNames[marker.quadrant] || "?"}`,
         `${showRelativeCoordinates ? "Gateway rel" : "Gateway"}: ${portalX} +${marker.height} ${portalZ}`,
@@ -356,6 +392,12 @@
       if (!visibleLabels.has(key)) {
         label.remove();
         labelElements.delete(key);
+      }
+    }
+    for (const [key, icon] of iconElements) {
+      if (!visibleIcons.has(key)) {
+        icon.remove();
+        iconElements.delete(key);
       }
     }
   }

@@ -210,6 +210,19 @@ assert.strictEqual(alignedLabel.style.left, "320px",
   "gateway text must stay on the chunk's northwest x border");
 assert.strictEqual(alignedLabel.style.top, "440px",
   "gateway text must stay on the chunk's northwest z border");
+const gatewayIcon = markers.children.find((child) => child.className === "map-gateway-icon");
+assert.ok(gatewayIcon);
+assert.strictEqual(gatewayIcon.children[0].src,
+  "https://minecraft.wiki/images/Ender_Pearl_JE3_BE2.png");
+assert.strictEqual(gatewayIcon.style.left, "339px",
+  "the ender pearl icon must be centered on the exact gateway X position");
+assert.strictEqual(gatewayIcon.style.top, "468px",
+  "the ender pearl icon must be centered on the exact gateway Z position");
+gatewayIcon.children[0].dispatch("error");
+assert.strictEqual(gatewayIcon.children[0].style.display, "none");
+assert.strictEqual(gatewayIcon.children[1].textContent, "■");
+assert.strictEqual(gatewayIcon.children[1].style.display, "block",
+  "an unavailable ender pearl image must fall back to a Unicode square");
 app.state.candidates = [{ x: -24, z: 72, localX: 11, height: 10, localZ: 7, quadrant: 2 }];
 app.draw();
 assert.deepStrictEqual(strokes.slice(-3), [["#282850", 1], ["#303060", 1.5], ["#404080", 2]],
@@ -274,6 +287,8 @@ assert.ok(edgeCoordinates.includes("c -5") && edgeCoordinates.includes("c 5"),
   "every visible 80-block major grid line should have a coordinate readout");
 app.state.scale = 4;
 app.draw();
+assert.strictEqual(markers.children.filter((child) => child.className === "map-gateway-icon").length, 1,
+  "gateway icons should be visible through zoom level 6");
 assert.deepStrictEqual(strokes.slice(-3), [["#282850", 1], ["#303060", 1.5], ["#404080", 2]],
   "level 6 should draw thin 100-block lines beneath 800-block lines");
 textWrites.length = 0;
@@ -281,6 +296,8 @@ app.state.scale = 2;
 app.draw();
 assert.strictEqual(textWrites.length, 0, "gateway overlays remain DOM text at every zoom");
 assert.strictEqual(markers.children.filter((child) => child.className === "map-overlay").length, 1);
+assert.strictEqual(markers.children.filter((child) => child.className === "map-gateway-icon").length, 0,
+  "gateway icons should be hidden at zoom levels 7 and 8");
 assert.strictEqual(markers.children.find((child) => child.className === "map-overlay").textContent,
   "-24 72 SW", "overview zoom should retain the fixed-size gateway label");
 

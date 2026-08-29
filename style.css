@@ -66,6 +66,18 @@ div, pre { color: lightgreen; }
 #markers { position: fixed; bottom: 1%; right: 1%; z-index: 1; }
 .map-marker { position: fixed; pointer-events: auto; }
 .map-marker__block, .map-marker__chunk { color: lightgray; }
+.map-gateway-icon {
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  color: lightgreen;
+  font: 16px sans-serif;
+  line-height: 16px;
+  text-align: center;
+  z-index: 1;
+}
+.map-gateway-icon img { width: 16px; height: 16px; image-rendering: pixelated; }
+.map-gateway-icon__fallback { position: absolute; inset: 0; }
 .map-overlay {
   position: fixed;
   z-index: 1;
