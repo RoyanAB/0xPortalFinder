@@ -266,6 +266,22 @@ assert.deepStrictEqual(
   "disabling NW gateways should hide candidates placed in the populating chunk");
 populatingChunkGatewaysOption.checked = true;
 populatingChunkGatewaysOption.dispatch("change");
+app.state.candidates = [
+  { x: -24, z: 72, localX: 11, height: 10, localZ: 7, quadrant: 2,
+    chorusBlocks: [{ x: 10, z: 15 }] },
+  { x: -40, z: -168, localX: 0, height: 8, localZ: 9, quadrant: 1,
+    chorusBlocks: [{ x: 17, z: 15 }] },
+];
+app.state.scale = 32;
+populatingChunkGatewaysOption.checked = false;
+populatingChunkGatewaysOption.dispatch("change");
+assert.deepStrictEqual(
+  markers.children.filter((child) => child.className === "map-overlay")
+    .map((child) => child.textContent),
+  ["-40 -168 NE\nGateway: -624 +8 -2679\nblock chorus: -623 -2673\n/tp @s -640 ~ -2688"],
+  "the NW option should hide candidates with a chorus attempt in the NW chunk");
+populatingChunkGatewaysOption.checked = true;
+populatingChunkGatewaysOption.dispatch("change");
 seedGatewayFilter.checked = true;
 app.state.seed = 1n;
 app.state.candidates = [{ x: -24, z: 72, localX: 11, height: 10, localZ: 7, quadrant: 2 }];
@@ -273,10 +289,15 @@ app.state.scale = 32;
 app.draw();
 assert.strictEqual(markers.children.find((child) => child.className === "map-overlay").textContent,
   "-24 72 SW\nGateway: -373 +10 1175\n/tp @s -384 ~ 1152");
+app.state.candidates = [{ x: -24, z: 72, localX: 11, height: 10, localZ: 7, quadrant: 2,
+  chorusBlocks: [{ x: 17, z: 15 }] }];
+app.draw();
+assert.strictEqual(markers.children.find((child) => child.className === "map-overlay").textContent,
+  "-24 72 SW\nGateway: -373 +10 1175\nblock chorus: -367 1167\n/tp @s -384 ~ 1152");
 relativeCoordinatesOption.checked = true;
 relativeCoordinatesOption.dispatch("change");
 assert.strictEqual(markers.children.find((child) => child.className === "map-overlay").textContent,
-  "-24 72 SW\nGateway rel: 11 +10 7\n/tp @s -384 ~ 1152");
+  "-24 72 SW\nGateway rel: 11 +10 7\nchorus rel: 1 15\n/tp @s -384 ~ 1152");
 relativeCoordinatesOption.checked = false;
 relativeCoordinatesOption.dispatch("change");
 app.state.candidates = [{ x: -24, z: 72, localX: 11, height: 10, localZ: 7, quadrant: 2 }];

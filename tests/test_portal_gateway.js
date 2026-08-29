@@ -6,6 +6,12 @@ assert.strictEqual(globalThis.PortalGateway, gateway);
 assert.deepStrictEqual(gateway.gatewayRoll(-1998, -247), {
   x: -1998, z: -247, localX: 7, height: 4, localZ: 2, quadrant: 3,
 });
+assert.deepStrictEqual(gateway.gatewayRoll(-1416, -2000, true), {
+  x: -1416, z: -2000, localX: 9, height: 8, localZ: 11, quadrant: 0,
+  chorusBlocks: [
+    { x: 11, z: 10 }, { x: 20, z: 21 }, { x: 10, z: 12 }, { x: 22, z: 22 },
+  ],
+}, "blocked chorus attempts must advance only their placement RNG");
 
 const noise = new gateway.EndNoise(0n);
 assert.strictEqual(noise.simplex(-33, 1), -0.41623380476152794);

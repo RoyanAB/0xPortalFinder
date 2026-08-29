@@ -172,16 +172,25 @@
   }
 
   // gateway check for a given chunk
-  function gatewayRoll(cX, cZ) {
+  function gatewayRoll(cX, cZ, allowBlockedChorus = false) {
     // getChunk's this.random.setSeed()
     // The chunk must be populated immediately after generation, without any other chunks manipulating
     // the rng by generating or populating.
     const random = new JavaRandom(BigInt(cX) * 341873128712n + BigInt(cZ) * 132897987541n);
 
-    // populateChunk, islandNoise > 40.0F
-    // int chorusFlowerCount = this.random.nextInt(5);
-    // assume chorusFlowerCount == 0, otherwise chorus flower placement advances RNG
-    if (random.nextInt(5) !== 0) return null;
+    // populateChunk, assume islandNoise > 40.0F
+
+    // if allowBlockedChorus, advance RNG for each chorus flower's x and z placements,
+    // but assume each placement fails because they are placed on non-endstone terrain so the
+    // `ChorusFlowerBlock` code does not run.
+    const chorusFlowerCount = random.nextInt(5);
+    if (!allowBlockedChorus && chorusFlowerCount !== 0) return null;
+    const chorusBlocks = [];
+    if (allowBlockedChorus) {
+      for (let i = 0; i < chorusFlowerCount; ++i) {
+        chorusBlocks.push({ x: random.nextInt(16) + 8, z: random.nextInt(16) + 8 });
+      }
+    }
 
     // 1/700 chance of having an end gateway
     if (random.nextInt(700) !== 0) return null;
@@ -189,29 +198,28 @@
     // calculate end gateway placement
     const offsetX = random.nextInt(16);
     const offsetZ = random.nextInt(16);
-    return {
+    const candidate = {
       x: cX, z: cZ,
       localX: (offsetX + 8) & 15,
       height: random.nextInt(7) + 4,
       localZ: (offsetZ + 8) & 15,
       quadrant: (offsetX > 7 ? 1 : 0) | (offsetZ < 8 ? 0 : 2)
     };
+    if (chorusBlocks.length) candidate.chorusBlocks = chorusBlocks;
+    return candidate;
   }
 
   // search [minCX, minCX + width) x [minCZ, minCZ + height) for possible gateways
-  function scan(minCX, minCZ, width, height, onProgress) {
-    const results = [], total = width * height;
-    let done = 0;
+  function scan(minCX, minCZ, width, height, allowBlockedChorus = false) {
+    const results = [];
     for (let cZ = minCZ; cZ < minCZ + height; ++cZ) {
       for (let cX = minCX; cX < minCX + width; ++cX) {
-        const candidate = gatewayRoll(cX, cZ);
+        const candidate = gatewayRoll(cX, cZ, allowBlockedChorus);
         if (candidate) {
           results.push(candidate);
           if (results.length === MAX_CANDIDATES) return results;
         }
-        ++done;
       }
-      onProgress?.(done, total);
     }
     return results;
   }

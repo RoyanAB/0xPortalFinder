@@ -49,6 +49,19 @@ assert.deepStrictEqual(messages, [{
 
 messages.length = 0;
 self.onmessage({ data: {
+  type: "search", requestId: 13, seed: "0", minX: -1416, minZ: -2000,
+  width: 1, height: 1, allowBlockedChorus: true,
+} });
+assert.deepStrictEqual(messages, [{
+  type: "result", requestId: 13,
+  candidates: [{ x: -1416, z: -2000, localX: 9, height: 8, localZ: 11, quadrant: 0,
+    chorusBlocks: [
+      { x: 11, z: 10 }, { x: 20, z: 21 }, { x: 10, z: 12 }, { x: 22, z: 22 },
+    ] }],
+}], "the worker must forward the blocked-chorus option");
+
+messages.length = 0;
+self.onmessage({ data: {
   type: "view", requestId: 12, seed: "0", minX: 0, minZ: 0,
   width: 64, height: 64, sampleStep: 1, hashsetSize: 32,
   start: { x: 10, z: 20 },

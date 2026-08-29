@@ -44,7 +44,8 @@
    * generated a texture for visible 200x200 tiles and searched the same
    * chunks for gateway candidates. */
   function renderView(seed, minX, minZ, width, height, sampleStep = 1, onTile,
-                     hashsetSize = 0, pathClear = () => false) {
+                     hashsetSize = 0, pathClear = () => false,
+                     allowBlockedChorus = false) {
     const noise = new EndNoise(seed);
 
     const step = Math.max(1, sampleStep | 0);
@@ -94,7 +95,7 @@
     /* Terrain is the visible part of a view, so it is delivered before the
      * comparatively expensive gateway scan. The completed view still has the
      * same candidate set; only the useful progressive-render order differs. */
-    const candidates = scan(minX, minZ, width, height);
+    const candidates = scan(minX, minZ, width, height, allowBlockedChorus);
     return {
       candidates, terrain, reachable: reachableTexture,
       sampleWidth, sampleHeight, sampleStep: step,

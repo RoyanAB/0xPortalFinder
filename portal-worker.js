@@ -14,7 +14,8 @@ self.onmessage = (event) => {
     if (width <= 0 || height <= 0 || width > 4096 || height > 4096)
       throw new Error("invalid map dimensions");
     if (message.type === "search") {
-      const candidates = self.PortalCore.scan(minX, minZ, width, height);
+      const candidates = self.PortalCore.scan(minX, minZ, width, height,
+        message.allowBlockedChorus === true);
       if (activeRequest === requestId) self.postMessage({ type: "result", requestId, candidates });
       return;
     }
@@ -32,7 +33,8 @@ self.onmessage = (event) => {
         if (activeRequest !== requestId) return;
         self.postMessage({ type: "tile", requestId, ...tile },
           [tile.terrain.buffer, tile.reachable.buffer]);
-      }, message.hashsetSize | 0, pathClear);
+      }, message.hashsetSize | 0, pathClear,
+      message.allowBlockedChorus === true);
     if (activeRequest !== requestId) return;
     self.postMessage({ type: "view", requestId, candidates: view.candidates });
   } catch (error) {

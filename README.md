@@ -28,8 +28,8 @@ Based off of `TheEndChunkGenerator.java`.
 - `TheEndChunkGenerator` only advances random in `getChunk` (chunk generation) and `populateChunk`.
   This calculation assumes that a chunk is **generated and then immediately populated, with no
   other chunks generated or populated in-between** for consistency. (RNG manipulation is possible).
-- The map only checks chunks with `chorusFlowerCount == 0`, so chorus fruit placement RNG does not
-  affect the calculation.
+- By default, the map only checks chunks with `chorusFlowerCount == 0`, so chorus fruit placement RNG
+  does not affect the calculation. There is an option to model blocking chorus attempts.
 - The **seed-specific** yellow areas represent chunks *population areas* (offset +8 +8) with
   `islandNoise > 40.0F`, and they are the only areas where end gateways can be placed.
   - Original C used `>= 40.0F`, this is slightly wrong.
@@ -37,11 +37,15 @@ Based off of `TheEndChunkGenerator.java`.
 ## Options
 - `show only gateways that can generate on this seed`: disabling ignores the seed-specific
   `chunkDistanceSquared > 4096L && islandNoise > 40.0F` filter that gateways require to spawn.
-- `show chunk-relative placement coordinates`: off by default. When off, show absolute block x/z
-  coordinates for gateway placement. Enabling it shows their coordinates relative to the chunk it is
-  **placed in**.
+- `show chunk-relative placement coordinates`: off by default. When off, show absolute block X/Z
+  coordinates for gateway placement and blocked chorus attempts. Enabling it shows gateway coordinates
+  and chorus placements relative to the chunk it is **placed in**.
 - `show gateways that place in the populating chunk (NW)`: off by default. Enable it to show gateways
   that place within the populating chunk (NW), which needs to be savestated (no redstone can go there).
+  Blocked chorus candidates are also hidden when any attempted flower is in that NW chunk.
+- `allow gateways when chorus flowers are blocked`: includes candidates with a nonzero `chorusFlowerCount`
+  when the attempted flower positions are blocked with non-endstone at the highest block. Only the
+  flower X/Z placement advancements are used, and those attempted positions are shown in detailed labels.
 
 ## Commands
 

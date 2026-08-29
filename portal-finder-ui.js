@@ -16,6 +16,7 @@
   const seedGatewayFilter = document.getElementById("show-seed-gateways");
   const relativeCoordinatesOption = document.getElementById("show-relative-coordinates");
   const populatingChunkGatewaysOption = document.getElementById("show-populating-chunk-gateways");
+  const blockedChorusOption = document.getElementById("allow-blocked-chorus");
   const context = canvas.getContext("2d");
   let worker = null;
   try {
@@ -308,7 +309,9 @@
     }
     const quadrantNames = ["NW", "NE", "SW", "SE"];
     for (const marker of state.candidates) {
-      if (populatingChunkGatewaysOption?.checked === false && marker.quadrant === 0) continue;
+      const chorusInNorthwest = (marker.chorusBlocks || []).some(({ x, z }) => x < 16 && z < 16);
+      if (populatingChunkGatewaysOption?.checked === false &&
+          (marker.quadrant === 0 || chorusInNorthwest)) continue;
       if (seedGatewayFilter?.checked) {
         // update if state.seed changed
         if (seedNoiseValue !== state.seed) {
@@ -363,6 +366,9 @@
       const lines = [
         `${marker.x} ${marker.z} ${quadrantNames[marker.quadrant] || "?"}`,
         `${showRelativeCoordinates ? "Gateway rel" : "Gateway"}: ${portalX} +${marker.height} ${portalZ}`,
+        ...(marker.chorusBlocks || []).map(({ x, z }) => showRelativeCoordinates
+          ? `chorus rel: ${x & 15} ${z & 15}`
+          : `block chorus: ${marker.x * 16 + x} ${marker.z * 16 + z}`),
         `/tp @s ${marker.x * 16} ~ ${marker.z * 16}`,
       ];
 
@@ -454,6 +460,7 @@
       hashsetSize: state.hashsetSize,
       start: state.startingChunk,
       route: state.route,
+      allowBlockedChorus: blockedChorusOption?.checked === true,
     };
     try {
       worker?.postMessage(message);
@@ -487,7 +494,8 @@
         state.startingChunk
           ? (x, z) => core.pathAvailable(state.startingChunk.x, state.startingChunk.z,
             x, z, state.route, state.hashsetSize)
-          : undefined);
+          : undefined,
+        blockedChorusOption?.checked === true);
       if (currentRequest !== state.requestId) return;
       if (state.preserveViewWhileLoading) {
         state.terrainTiles = state.pendingTiles;
@@ -831,6 +839,7 @@
   coordinateMode?.addEventListener("change", syncTpCoordinates);
   relativeCoordinatesOption?.addEventListener("change", draw);
   populatingChunkGatewaysOption?.addEventListener("change", draw);
+  blockedChorusOption?.addEventListener("change", requestView);
   seedGatewayFilter?.addEventListener("change", draw);
   coordinateX?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") teleportFromInputs(event);
