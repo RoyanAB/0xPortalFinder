@@ -43,7 +43,7 @@ Based off of `TheEndChunkGenerator.java`.
 - `show gateways that place in the populating chunk (NW)`: off by default. Enable it to show gateways
   that place within the populating chunk (NW), which needs to be savestated (no redstone can go there).
   Blocked chorus candidates are also hidden when any attempted flower is in that NW chunk.
-- `allow gateways when chorus flowers are blocked`: includes candidates with a nonzero `chorusFlowerCount`
+- `show gateways requiring blocked chorus flowers`: includes candidates with a nonzero `chorusFlowerCount`
   when the attempted flower positions are blocked with non-endstone at the highest block. Only the
   flower X/Z placement advancements are used, and those attempted positions are shown in detailed labels.
 - `show distance to closest gateway`: draws lines from center to closest gateways in Euclidean (L2 norm)
@@ -102,6 +102,21 @@ nix develop
 make site
 ```
 
+### Tests
+
+```sh
+make verify-observable
+make emscripten
+```
+
+`make verify-observable` is the normal pre-commit check. It exercises the C
+and JavaScript implementations, the worker protocol, command transcripts,
+and renderer geometry before rebuilding `dist/`. See
+`OBSERVABLE_BEHAVIOR_AUDIT.md` for the oracle provenance and known limits.
+
+`make emscripten` is an independent native ABI check; it is not required to
+run the browser site.
+
 ```sh
 make emscripten
 ```
@@ -127,18 +142,3 @@ source tree. The site is rebuilt from the readable JavaScript sources above.
 - `native/end-terrain.c` and `.h` — decompiled C implementation of the Java gateway and terrain calculations.
 - `native/EndGatewayReference.java` — relevant Java code for end gateway generation.
 - `tests/test_end_terrain.c` — C fixtures recovered from the original WASM.
-
-## Checks
-
-```sh
-make verify-observable
-make emscripten
-```
-
-`make verify-observable` is the normal pre-commit check. It exercises the C
-and JavaScript implementations, the worker protocol, command transcripts,
-and renderer geometry before rebuilding `dist/`. See
-`OBSERVABLE_BEHAVIOR_AUDIT.md` for the oracle provenance and known limits.
-
-`make emscripten` is an independent native ABI check; it is not required to
-run the browser site.

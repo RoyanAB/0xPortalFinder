@@ -83,6 +83,8 @@ const populatingChunkGatewaysOption = new Element();
 populatingChunkGatewaysOption.checked = true;
 const closestGatewayDistanceOption = new Element();
 closestGatewayDistanceOption.checked = false;
+const blockedChorusOption = new Element();
+blockedChorusOption.checked = false;
 const markers = new Element();
 const elements = {
   map: canvas, output, input, markers, "seed-form": seedForm, "seed-input": seedInput,
@@ -95,6 +97,7 @@ const elements = {
   "show-relative-coordinates": relativeCoordinatesOption,
   "show-populating-chunk-gateways": populatingChunkGatewaysOption,
   "show-closest-gateway-distance": closestGatewayDistanceOption,
+  "allow-blocked-chorus": blockedChorusOption,
 };
 const documentListeners = new Map();
 const windowListeners = new Map();
@@ -355,6 +358,21 @@ app.state.candidates = [{ x: -24, z: 72, localX: 11, height: 10, localZ: 7, quad
 app.draw();
 assert.strictEqual(markers.children.find((child) => child.className === "map-overlay").textContent,
   "-24 72 SW\nGateway: -373 +10 1175\nblock chorus: -367 1167\n/tp @s -384 ~ 1152");
+blockedChorusOption.checked = true;
+app.draw();
+const chorusIcon = markers.children.find((child) => child.className === "map-chorus-icon");
+assert.ok(chorusIcon);
+assert.strictEqual(chorusIcon.children[0].src,
+  "https://minecraft.wiki/images/Chorus_Flower_JE2_BE2.png");
+assert.strictEqual(chorusIcon.style.left, "-574px");
+assert.strictEqual(chorusIcon.style.top, "2454px");
+chorusIcon.children[0].dispatch("error");
+assert.strictEqual(chorusIcon.children[1].textContent, "✿");
+assert.strictEqual(chorusIcon.children[1].style.display, "block");
+blockedChorusOption.checked = false;
+app.draw();
+assert.strictEqual(markers.children.filter((child) => child.className === "map-chorus-icon").length, 0,
+  "chorus icons should disappear when blocked chorus candidates are disabled");
 relativeCoordinatesOption.checked = true;
 relativeCoordinatesOption.dispatch("change");
 assert.strictEqual(markers.children.find((child) => child.className === "map-overlay").textContent,

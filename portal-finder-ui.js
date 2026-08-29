@@ -413,6 +413,40 @@
           placement.x, placement.z);
         icon.style.left = `${portalPixelX}px`;
         icon.style.top = `${portalPixelZ}px`;
+
+        if (blockedChorusOption?.checked === true) {
+          for (const [index, chorus] of (marker.chorusBlocks || []).entries()) {
+            const chorusKey = `${key}:chorus:${index}`;
+            visibleIcons.add(chorusKey);
+            let chorusIcon = iconElements.get(chorusKey);
+            if (!chorusIcon) {
+              chorusIcon = document.createElement("span");
+              chorusIcon.className = "map-chorus-icon";
+              chorusIcon.style.position = "fixed";
+              chorusIcon.style.pointerEvents = "none";
+              const image = document.createElement("img");
+              image.alt = "Chorus flower";
+              image.draggable = false;
+              const fallback = document.createElement("span");
+              fallback.className = "map-chorus-icon__fallback";
+              fallback.textContent = "✿";
+              fallback.style.display = "none";
+              image.addEventListener("error", () => {
+                image.style.display = "none";
+                fallback.style.display = "block";
+              });
+              image.src = "https://minecraft.wiki/images/Chorus_Flower_JE2_BE2.png";
+              chorusIcon.appendChild(image);
+              chorusIcon.appendChild(fallback);
+              markerRoot.appendChild(chorusIcon);
+              iconElements.set(chorusKey, chorusIcon);
+            }
+            const [chorusPixelX, chorusPixelZ] = chunkToPixel(
+              marker.x + chorus.x / 16, marker.z + chorus.z / 16);
+            chorusIcon.style.left = `${chorusPixelX}px`;
+            chorusIcon.style.top = `${chorusPixelZ}px`;
+          }
+        }
       }
 
       const lines = [
