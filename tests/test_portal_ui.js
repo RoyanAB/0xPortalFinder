@@ -78,6 +78,8 @@ const seedGatewayFilter = new Element();
 seedGatewayFilter.checked = true;
 const relativeCoordinatesOption = new Element();
 relativeCoordinatesOption.checked = false;
+const populatingChunkGatewaysOption = new Element();
+populatingChunkGatewaysOption.checked = true;
 const markers = new Element();
 const elements = {
   map: canvas, output, input, markers, "seed-form": seedForm, "seed-input": seedInput,
@@ -88,6 +90,7 @@ const elements = {
   "coordinate-go": coordinateGo,
   "show-seed-gateways": seedGatewayFilter,
   "show-relative-coordinates": relativeCoordinatesOption,
+  "show-populating-chunk-gateways": populatingChunkGatewaysOption,
 };
 const documentListeners = new Map();
 const windowListeners = new Map();
@@ -241,6 +244,15 @@ seedGatewayFilter.dispatch("change");
 assert.strictEqual(
   markers.children.filter((child) => child.className === "map-overlay").length, 2,
   "disabling the option should restore all RNG candidates");
+populatingChunkGatewaysOption.checked = false;
+populatingChunkGatewaysOption.dispatch("change");
+assert.deepStrictEqual(
+  markers.children.filter((child) => child.className === "map-overlay")
+    .map((child) => child.textContent),
+  ["-40 -168 NE\nGateway: -624 +8 -2679"],
+  "disabling NW gateways should hide candidates placed in the populating chunk");
+populatingChunkGatewaysOption.checked = true;
+populatingChunkGatewaysOption.dispatch("change");
 seedGatewayFilter.checked = true;
 app.state.seed = 1n;
 app.state.candidates = [{ x: -24, z: 72, localX: 11, height: 10, localZ: 7, quadrant: 2 }];

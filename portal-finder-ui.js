@@ -15,6 +15,7 @@
   const coordinateGo = document.getElementById("coordinate-go");
   const seedGatewayFilter = document.getElementById("show-seed-gateways");
   const relativeCoordinatesOption = document.getElementById("show-relative-coordinates");
+  const populatingChunkGatewaysOption = document.getElementById("show-populating-chunk-gateways");
   const context = canvas.getContext("2d");
   let worker = null;
   try {
@@ -303,6 +304,7 @@
     }
     const quadrantNames = ["NW", "NE", "SW", "SE"];
     for (const marker of state.candidates) {
+      if (populatingChunkGatewaysOption?.checked === false && marker.quadrant === 0) continue;
       if (seedGatewayFilter?.checked) {
         // update if state.seed changed
         if (seedNoiseValue !== state.seed) {
@@ -786,6 +788,7 @@
   coordinateGo?.addEventListener("click", teleportFromInputs);
   coordinateMode?.addEventListener("change", syncTpCoordinates);
   relativeCoordinatesOption?.addEventListener("change", draw);
+  populatingChunkGatewaysOption?.addEventListener("change", draw);
   seedGatewayFilter?.addEventListener("change", draw);
   coordinateX?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") teleportFromInputs(event);

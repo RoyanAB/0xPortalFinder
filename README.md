@@ -40,6 +40,8 @@ Based off of `TheEndChunkGenerator.java`.
 - `show chunk-relative placement coordinates`: off by default. When off, show absolute block x/z
   coordinates for gateway placement. Enabling it shows their coordinates relative to the chunk it is
   **placed in**.
+- `show gateways that place in the populating chunk (NW)`: off by default. Enable it to show gateways
+  that place within the populating chunk (NW), which needs to be savestated (no redstone can go there).
 
 ## Commands
 
