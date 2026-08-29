@@ -76,6 +76,8 @@ const coordinateZ = new Element();
 const coordinateGo = new Element();
 const seedGatewayFilter = new Element();
 seedGatewayFilter.checked = true;
+const relativeCoordinatesOption = new Element();
+relativeCoordinatesOption.checked = false;
 const markers = new Element();
 const elements = {
   map: canvas, output, input, markers, "seed-form": seedForm, "seed-input": seedInput,
@@ -85,6 +87,7 @@ const elements = {
   "coordinate-z": coordinateZ,
   "coordinate-go": coordinateGo,
   "show-seed-gateways": seedGatewayFilter,
+  "show-relative-coordinates": relativeCoordinatesOption,
 };
 const documentListeners = new Map();
 const windowListeners = new Map();
@@ -211,7 +214,7 @@ assert.deepStrictEqual(strokes.slice(-3), [["#282850", 1], ["#303060", 1.5], ["#
 const gatewayLabel = markers.children.find((child) => child.className === "map-overlay");
 assert.ok(gatewayLabel);
 assert.strictEqual(gatewayLabel.textContent,
-  "-24 72 SW\nPortal: 11 10 7");
+  "-24 72 SW\nGateway: -373 +10 1175");
 assert.strictEqual(gatewayLabel.style.left, "-224px");
 assert.strictEqual(gatewayLabel.style.top, "1272px");
 assert.strictEqual(gatewayLabel.style.transform, "none");
@@ -231,7 +234,7 @@ seedGatewayFilter.dispatch("change");
 assert.deepStrictEqual(
   markers.children.filter((child) => child.className === "map-overlay")
     .map((child) => child.textContent),
-  ["-40 -168 NE\nPortal: 0 8 9"],
+  ["-40 -168 NE\nGateway: -624 +8 -2679"],
   "seed filtering should hide candidates outside the exact gateway-generation predicate");
 seedGatewayFilter.checked = false;
 seedGatewayFilter.dispatch("change");
@@ -244,7 +247,14 @@ app.state.candidates = [{ x: -24, z: 72, localX: 11, height: 10, localZ: 7, quad
 app.state.scale = 32;
 app.draw();
 assert.strictEqual(markers.children.find((child) => child.className === "map-overlay").textContent,
-  "-24 72 SW\nPortal: 11 10 7\n/tp @s -384 ~ 1152");
+  "-24 72 SW\nGateway: -373 +10 1175\n/tp @s -384 ~ 1152");
+relativeCoordinatesOption.checked = true;
+relativeCoordinatesOption.dispatch("change");
+assert.strictEqual(markers.children.find((child) => child.className === "map-overlay").textContent,
+  "-24 72 SW\nGateway rel: 11 +10 7\n/tp @s -384 ~ 1152");
+relativeCoordinatesOption.checked = false;
+relativeCoordinatesOption.dispatch("change");
+app.state.candidates = [{ x: -24, z: 72, localX: 11, height: 10, localZ: 7, quadrant: 2 }];
 const edgeCoordinates = markers.children
   .filter((child) => child.className === "map-marker")
   .map((child) => child.children[1].textContent);

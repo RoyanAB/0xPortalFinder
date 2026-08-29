@@ -14,6 +14,7 @@
   const coordinateZ = document.getElementById("coordinate-z");
   const coordinateGo = document.getElementById("coordinate-go");
   const seedGatewayFilter = document.getElementById("show-seed-gateways");
+  const relativeCoordinatesOption = document.getElementById("show-relative-coordinates");
   const context = canvas.getContext("2d");
   let worker = null;
   try {
@@ -312,13 +313,21 @@
         // for remote end gateways to generate.
         if (seedNoise && !seedNoise.hasIslandHeight40(marker.x, marker.z)) continue;
       }
+
+      const showRelativeCoordinates = relativeCoordinatesOption?.checked === true;
+      // localX/localZ are the gateway's coordinates within the chunk it is placed in.
+      const placementOffsetX = marker.localX + ((marker.quadrant & 1) ? 16 : 0);
+      const placementOffsetZ = marker.localZ + ((marker.quadrant & 2) ? 16 : 0);
+      const portalX = showRelativeCoordinates ? marker.localX : marker.x * 16 + placementOffsetX;
+      const portalZ = showRelativeCoordinates ? marker.localZ : marker.z * 16 + placementOffsetZ;
       const key = `${marker.x},${marker.z},${marker.localX},${marker.height},${marker.localZ},${marker.quadrant}`;
       visibleLabels.add(key);
       const lines = [
         `${marker.x} ${marker.z} ${quadrantNames[marker.quadrant] || "?"}`,
-        `Portal: ${marker.localX} ${marker.height} ${marker.localZ}`,
+        `${showRelativeCoordinates ? "Gateway rel" : "Gateway"}: ${portalX} +${marker.height} ${portalZ}`,
         `/tp @s ${marker.x * 16} ~ ${marker.z * 16}`,
       ];
+
       /* This is the original overlay's line-count rule. The overlay remains
        * present at every zoom; only the number of detail lines changes. */
       const visibleLines = state.scale >= 32 ? lines
@@ -776,6 +785,7 @@
   teleporter?.addEventListener("submit", teleportFromInputs);
   coordinateGo?.addEventListener("click", teleportFromInputs);
   coordinateMode?.addEventListener("change", syncTpCoordinates);
+  relativeCoordinatesOption?.addEventListener("change", draw);
   seedGatewayFilter?.addEventListener("change", draw);
   coordinateX?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") teleportFromInputs(event);

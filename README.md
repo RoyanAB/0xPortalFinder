@@ -37,6 +37,9 @@ Based off of `TheEndChunkGenerator.java`.
 ## Options
 - `show only gateways that can generate on this seed`: disabling ignores the seed-specific
   `chunkDistanceSquared > 4096L && islandNoise > 40.0F` filter that gateways require to spawn.
+- `show chunk-relative placement coordinates`: off by default. When off, show absolute block x/z
+  coordinates for gateway placement. Enabling it shows their coordinates relative to the chunk it is
+  **placed in**.
 
 ## Commands
 
