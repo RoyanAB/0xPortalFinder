@@ -46,6 +46,8 @@ Based off of `TheEndChunkGenerator.java`.
 - `allow gateways when chorus flowers are blocked`: includes candidates with a nonzero `chorusFlowerCount`
   when the attempted flower positions are blocked with non-endstone at the highest block. Only the
   flower X/Z placement advancements are used, and those attempted positions are shown in detailed labels.
+- `show distance to closest gateway`: draws lines from center to closest gateways in Euclidean (L2 norm)
+  and Manhattan (L1 norm) distances.
 
 ## Commands
 

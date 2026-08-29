@@ -17,6 +17,7 @@
   const relativeCoordinatesOption = document.getElementById("show-relative-coordinates");
   const populatingChunkGatewaysOption = document.getElementById("show-populating-chunk-gateways");
   const blockedChorusOption = document.getElementById("allow-blocked-chorus");
+  const closestGatewayDistanceOption = document.getElementById("show-closest-gateway-distance");
   const context = canvas.getContext("2d");
   let worker = null;
   try {
@@ -96,6 +97,28 @@
       canvas.width / 2 + (chunkX - state.centerX) * state.scale,
       canvas.height / 2 + (chunkZ - state.centerZ) * state.scale,
     ];
+  }
+
+  function gatewayPlacement(marker) {
+    const chorusInNorthwest = (marker.chorusBlocks || []).some(({ x, z }) => x < 16 && z < 16);
+    if (populatingChunkGatewaysOption?.checked === false &&
+        (marker.quadrant === 0 || chorusInNorthwest)) return null;
+    if (seedGatewayFilter?.checked) {
+      if (seedNoiseValue !== state.seed) {
+        seedNoise = core?.EndNoise ? new core.EndNoise(state.seed) : null;
+        seedNoiseValue = state.seed;
+      }
+      // populateChunk: the chunk must be outside central 1024 void and islandNoise must be > 40.0F
+      if (seedNoise && !seedNoise.hasIslandHeight40(marker.x, marker.z)) return null;
+    }
+    const offsetX = marker.localX + ((marker.quadrant & 1) ? 16 : 0);
+    const offsetZ = marker.localZ + ((marker.quadrant & 2) ? 16 : 0);
+    return {
+      x: marker.x + offsetX / 16,
+      z: marker.z + offsetZ / 16,
+      blockX: marker.x * 16 + offsetX,
+      blockZ: marker.z * 16 + offsetZ,
+    };
   }
 
   function drawTerrain() {
@@ -309,26 +332,13 @@
     }
     const quadrantNames = ["NW", "NE", "SW", "SE"];
     for (const marker of state.candidates) {
-      const chorusInNorthwest = (marker.chorusBlocks || []).some(({ x, z }) => x < 16 && z < 16);
-      if (populatingChunkGatewaysOption?.checked === false &&
-          (marker.quadrant === 0 || chorusInNorthwest)) continue;
-      if (seedGatewayFilter?.checked) {
-        // update if state.seed changed
-        if (seedNoiseValue !== state.seed) {
-          seedNoise = core?.EndNoise ? new core.EndNoise(state.seed) : null;
-          seedNoiseValue = state.seed;
-        }
-        // populateChunk: the chunk must be outside central 1024 void and islandNoise must be > 40.0F
-        // for remote end gateways to generate.
-        if (seedNoise && !seedNoise.hasIslandHeight40(marker.x, marker.z)) continue;
-      }
+      const placement = gatewayPlacement(marker);
+      if (!placement) continue;
 
       const showRelativeCoordinates = relativeCoordinatesOption?.checked === true;
       // localX/localZ are the gateway's coordinates within the chunk it is placed in.
-      const placementOffsetX = marker.localX + ((marker.quadrant & 1) ? 16 : 0);
-      const placementOffsetZ = marker.localZ + ((marker.quadrant & 2) ? 16 : 0);
-      const portalX = showRelativeCoordinates ? marker.localX : marker.x * 16 + placementOffsetX;
-      const portalZ = showRelativeCoordinates ? marker.localZ : marker.z * 16 + placementOffsetZ;
+      const portalX = showRelativeCoordinates ? marker.localX : placement.blockX;
+      const portalZ = showRelativeCoordinates ? marker.localZ : placement.blockZ;
       const key = `${marker.x},${marker.z},${marker.localX},${marker.height},${marker.localZ},${marker.quadrant}`;
       visibleLabels.add(key);
 
@@ -358,7 +368,7 @@
           iconElements.set(key, icon);
         }
         const [portalPixelX, portalPixelZ] = chunkToPixel(
-          marker.x + placementOffsetX / 16, marker.z + placementOffsetZ / 16);
+          placement.x, placement.z);
         icon.style.left = `${portalPixelX}px`;
         icon.style.top = `${portalPixelZ}px`;
       }
@@ -408,6 +418,74 @@
     }
   }
 
+  function drawClosestGatewayLines() {
+    if (closestGatewayDistanceOption?.checked !== true) return;
+    let closestEuclid = null;
+    let closestEuclidSq = Infinity;
+    let closestManhattan = null;
+    let closestManhattanDist = Infinity;
+    for (const marker of state.candidates) {
+      const placement = gatewayPlacement(marker);
+      if (!placement) continue;
+      const dx = placement.x - state.centerX;
+      const dz = placement.z - state.centerZ;
+      const euclidSq = dx * dx + dz * dz;
+      if (euclidSq < closestEuclidSq) {
+        closestEuclid = placement;
+        closestEuclidSq = euclidSq;
+      }
+      const manhattanDistance = Math.abs(dx) + Math.abs(dz);
+      if (manhattanDistance < closestManhattanDist) {
+        closestManhattan = placement;
+        closestManhattanDist = manhattanDistance;
+      }
+    }
+    if (!closestEuclid || !closestManhattan) return;
+
+    const [euclideanX, euclideanZ] = chunkToPixel(closestEuclid.x, closestEuclid.z);
+    const [manhattanX, manhattanZ] = chunkToPixel(closestManhattan.x, closestManhattan.z);
+    const centerX = canvas.width / 2;
+    const centerZ = canvas.height / 2;
+    const euclideanDistance = Math.hypot(
+      closestEuclid.x - state.centerX, closestEuclid.z - state.centerZ) * 16;
+    const manhattanDistance = (
+      Math.abs(closestManhattan.x - state.centerX) +
+      Math.abs(closestManhattan.z - state.centerZ)) * 16;
+    const formatDistance = (distance) => Number.isInteger(distance) ? `${distance}` : `${distance.toFixed(1)}`;
+    const pathMidpoint = (points) => {
+      let total = 0;
+      for (let i = 1; i < points.length; ++i)
+        total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+      let remaining = total / 2;
+      for (let i = 1; i < points.length; ++i) {
+        const start = points[i - 1], end = points[i];
+        const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+        if (remaining <= length) {
+          const fraction = length === 0 ? 0 : remaining / length;
+          return [start[0] + (end[0] - start[0]) * fraction,
+            start[1] + (end[1] - start[1]) * fraction];
+        }
+        remaining -= length;
+      }
+      return points[points.length - 1];
+    };
+    const drawPath = (color, points, label) => {
+      context.strokeStyle = color;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(points[0][0], points[0][1]);
+      for (const point of points.slice(1)) context.lineTo(point[0], point[1]);
+      context.stroke();
+      const [labelX, labelZ] = pathMidpoint(points);
+      context.fillStyle = color;
+      context.font = "12px monospace";
+      context.fillText(label, labelX + 4, labelZ - 4);
+    };
+    drawPath("#6010E0E0", [[centerX, centerZ], [euclideanX, euclideanZ]], formatDistance(euclideanDistance));
+    drawPath("#40A0E0E0", [[centerX, centerZ], [manhattanX, centerZ], [manhattanX, manhattanZ]], formatDistance(manhattanDistance));
+    drawPath("#40A0E0E0", [[centerX, centerZ], [centerX, manhattanZ], [manhattanX, manhattanZ]], formatDistance(manhattanDistance));
+  }
+
   function draw() {
     context.fillStyle = "rgb(20,20,40)";
     context.fillRect(0, 0, canvas.width, canvas.height);
@@ -415,6 +493,7 @@
     drawReachability();
     drawWorldBorder();
     drawGrid();
+    drawClosestGatewayLines();
     drawEdgeCoordinates();
     drawMarkers();
     context.fillStyle = "#ffffff";
@@ -840,6 +919,7 @@
   relativeCoordinatesOption?.addEventListener("change", draw);
   populatingChunkGatewaysOption?.addEventListener("change", draw);
   blockedChorusOption?.addEventListener("change", requestView);
+  closestGatewayDistanceOption?.addEventListener("change", draw);
   seedGatewayFilter?.addEventListener("change", draw);
   coordinateX?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") teleportFromInputs(event);

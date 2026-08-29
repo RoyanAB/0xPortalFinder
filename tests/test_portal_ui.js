@@ -48,6 +48,7 @@ const context = {
   moveTo(x, y) { pathStart = [x, y]; },
   lineTo(x, y) {
     pathSegments.push([this.strokeStyle, this.lineWidth, ...pathStart, x, y]);
+    pathStart = [x, y];
   },
   fillText(text, x, y) { textWrites.push([text, x, y]); },
   createImageData(width, height) {
@@ -80,6 +81,8 @@ const relativeCoordinatesOption = new Element();
 relativeCoordinatesOption.checked = false;
 const populatingChunkGatewaysOption = new Element();
 populatingChunkGatewaysOption.checked = true;
+const closestGatewayDistanceOption = new Element();
+closestGatewayDistanceOption.checked = false;
 const markers = new Element();
 const elements = {
   map: canvas, output, input, markers, "seed-form": seedForm, "seed-input": seedInput,
@@ -91,6 +94,7 @@ const elements = {
   "show-seed-gateways": seedGatewayFilter,
   "show-relative-coordinates": relativeCoordinatesOption,
   "show-populating-chunk-gateways": populatingChunkGatewaysOption,
+  "show-closest-gateway-distance": closestGatewayDistanceOption,
 };
 const documentListeners = new Map();
 const windowListeners = new Map();
@@ -236,6 +240,46 @@ assert.strictEqual(gatewayLabel.style.top, "1272px");
 assert.strictEqual(gatewayLabel.style.transform, "none");
 assert.ok(markers.children.some((child) => child.className === "map-marker"),
   "edge coordinate labels must follow grid lines");
+
+/* The optional distance overlay uses the closest eligible gateway's exact
+ * placement coordinate and draws one Euclidean route plus both Manhattan
+ * route orderings. */
+app.state.centerX = 0;
+app.state.centerZ = 0;
+app.state.scale = 16;
+app.state.candidates = [
+  { x: 4, z: 0, localX: 8, height: 4, localZ: 8, quadrant: 0 },
+  { x: 3, z: 2, localX: 8, height: 4, localZ: 8, quadrant: 0 },
+];
+seedGatewayFilter.checked = false;
+pathSegments.length = 0;
+textWrites.length = 0;
+app.draw();
+assert.strictEqual(pathSegments.filter(([color]) => color === "#6010E0E0").length, 0,
+  "distance lines should be disabled by default");
+closestGatewayDistanceOption.checked = true;
+textWrites.length = 0;
+closestGatewayDistanceOption.dispatch("change");
+assert.deepStrictEqual(
+  textWrites.filter(([text]) => text === "68.8" || text === "80")
+    .map(([text]) => text),
+  ["68.8", "80", "80"],
+  "distance lines should be correct");
+assert.deepStrictEqual(
+  pathSegments.filter(([color]) => color === "#6010E0E0"),
+  [["#6010E0E0", 2, 160, 120, 216, 160]],
+  "the Euclidean line should end at the Euclidean-closest gateway");
+assert.deepStrictEqual(
+  pathSegments.filter(([color]) => color === "#40A0E0E0"),
+  [
+    ["#40A0E0E0", 2, 160, 120, 232, 120],
+    ["#40A0E0E0", 2, 232, 120, 232, 128],
+    ["#40A0E0E0", 2, 160, 120, 160, 128],
+    ["#40A0E0E0", 2, 160, 128, 232, 128],
+  ],
+  "the Manhattan lines should end at the Manhattan-closest gateway");
+closestGatewayDistanceOption.checked = false;
+closestGatewayDistanceOption.dispatch("change");
 
 /* The options menu hides RNG candidates that are outside the current seed's
  * possible End terrain. The filter is enabled by default and can be disabled
