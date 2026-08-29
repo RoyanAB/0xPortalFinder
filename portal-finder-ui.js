@@ -6,6 +6,8 @@
   const output = document.getElementById("output");
   const input = document.getElementById("input");
   const markerRoot = document.getElementById("markers");
+  const seedForm = document.getElementById("seed-form");
+  const seedInput = document.getElementById("seed-input");
   const teleporter = document.getElementById("tp");
   const coordinateMode = document.getElementById("coordinate-mode");
   const coordinateX = document.getElementById("coordinate-x");
@@ -448,6 +450,19 @@
     return BigInt.asIntN(64, match ? BigInt(match[0]) : 0n);
   }
 
+  function syncSeedInput() {
+    if (seedInput) seedInput.value = String(state.seed);
+  }
+
+  function setSeedFromInput(event) {
+    event?.preventDefault();
+    if (!seedInput) return;
+    state.seed = parseSeed(seedInput.value);
+    syncSeedInput();
+    print(`Setting seed to ${state.seed}`);
+    requestView();
+  }
+
   function parseStrictInteger(value) {
     if (!/^[+-]?\d+$/.test(value || "")) throw new Error("int expected");
     const parsed = Number(value);
@@ -527,6 +542,7 @@
           return;
         }
         state.seed = parseSeed(words[1]);
+        syncSeedInput();
         print(`Setting seed to ${state.seed}`);
         requestView();
       } else if (command === "tp") {
@@ -743,6 +759,7 @@
     input.value = "";
     runCommand(command);
   });
+  seedForm?.addEventListener("submit", setSeedFromInput);
   teleporter?.addEventListener("submit", teleportFromInputs);
   coordinateGo?.addEventListener("click", teleportFromInputs);
   coordinateMode?.addEventListener("change", syncTpCoordinates);
@@ -768,6 +785,7 @@
   print("    start <chunk-x|~> <chunk-z|~> <hashset-size>");
   print("    target <chunk-x> <chunk-z> [gametick-offset ['details']]");
   print("    boop");
+  syncSeedInput();
   syncTpCoordinates();
   resize();
 })();

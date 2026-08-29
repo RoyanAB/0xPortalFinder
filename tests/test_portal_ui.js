@@ -66,6 +66,8 @@ context.stroke = function () {
 canvas.getContext = () => context;
 const output = new Element();
 const input = new Element();
+const seedForm = new Element();
+const seedInput = new Element();
 const teleporter = new Element();
 const coordinateMode = new Element();
 coordinateMode.value = "block";
@@ -74,7 +76,8 @@ const coordinateZ = new Element();
 const coordinateGo = new Element();
 const markers = new Element();
 const elements = {
-  map: canvas, output, input, markers, tp: teleporter,
+  map: canvas, output, input, markers, "seed-form": seedForm, "seed-input": seedInput,
+  tp: teleporter,
   "coordinate-mode": coordinateMode,
   "coordinate-x": coordinateX,
   "coordinate-z": coordinateZ,
@@ -133,8 +136,15 @@ assert.strictEqual(output.textContent,
   "    boop\n");
 assert.ok(app.state.terrainTiles.length > 0);
 assert.strictEqual(app.state.scale, 4, "the opening view should use the original zoom");
+assert.strictEqual(seedInput.value, "1", "the seed field should start at the active seed");
 assert.deepStrictEqual([coordinateX.value, coordinateZ.value], ["0", "0"],
   "the coordinate fields should start at the map center");
+seedInput.value = "12";
+seedForm.dispatch("submit", { preventDefault() {} });
+assert.strictEqual(app.state.seed, 12n, "the seed form should update the active seed");
+assert.strictEqual(seedInput.value, "12", "the seed field should follow the active seed");
+seedInput.value = "1";
+seedForm.dispatch("submit", { preventDefault() {} });
 /* The exact opening area is allowed to contain no islands. Exercise the
  * terrain path at the wider test view before checking its pixels. */
 app.state.scale = 1;

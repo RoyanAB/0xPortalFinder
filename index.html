@@ -9,6 +9,12 @@
   <body>
     <canvas id="map"></canvas>
 
+    <form id="seed-form" aria-label="Seed selector">
+      <label for="seed-input">seed</label>
+      <input id="seed-input" type="text" inputmode="numeric" autocomplete="off" aria-label="World seed">
+      <button type="submit">set</button>
+    </form>
+
     <form id="tp" aria-label="Coordinate teleporter">
       <button id="coordinate-go" type="submit">tp</button>
       <select id="coordinate-mode" aria-label="Coordinate type">
