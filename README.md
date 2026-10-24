@@ -35,12 +35,12 @@ the **southwest** corner of the 16x16 offset population area (-24 72 is the nort
 
 You will want to savestate chunk -24 72 as **ungenerated**, keep it loaded, and then build redstone
 wiring to load the other 3 chunks in its population area, before having a **sticky piston**
-**load -24 72 while pulling the end gateway location**.
+**load the last chunk while pulling the end gateway location**. The 2x2 population grid just needs
+to be completed by the slime block pull.
 
 The sticky piston will list the block positions its pulling, then load -24 72, which populates and
 places the end gateway in the sticky piston's position list, which it then pulls and turns into a
-unlinked gateway. (You can pull bedrock as well). If the northwest chunk can't be reached within
-pull limit pick another location.
+unlinked gateway. (You can pull bedrock as well).
 
 See [Myren's video](https://www.youtube.com/watch?v=-4UhrzA-F2g&t=706s) for a video guide.
 
