@@ -1,0 +1,4 @@
+dist/
+result/
+.emscripten-cache/
+.emscripten-build/

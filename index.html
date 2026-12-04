@@ -1,57 +1,68 @@
-<!DOCTYPE html>
-<html>
-	<head>
-		<meta charset="UTF-8">
-        <meta name="viewport" content="user-scalable=no"/>
-        <title>My Little End Gateway</title>
-  		<style type="text/css" media="screen">
-body { background:#eee; margin:0; }
-#map {
-	position:fixed;
-	top:0%; left:0%; width:100%; height:100%; background:#555;
-}
-div {
-    color:lightgreen;
-}
-pre {
-    color:lightgreen;
-}
-#console {
-    display: flex;
-    flex-direction: column-reverse;
-	position:fixed;
-	top:5px; left:5px; width:300px; height:400px;
-	border:5px solid lightgreen;
-    resize: both;
-    overflow: auto;
-    background:rgba(0.0, 0.0, 0.0, 0.6);
-	z-index:2;
-    font-family:monospace;
-}
-#output {
-	overflow:scroll;
-}
-#input {
-    background-color: rgba(127,255,127,0.2);
-    color: lightgreen;
-    font-size: 1.0em;
-}
-#markers {
-    position:fixed;
-    bottom:1%;
-    right:1%;
-    z-index:1;
-}
-  		</style>
-    </head>
-	<body>
-    	<canvas id="map"> </canvas>
-    	<div id="console">
-            <input id="input" type="text"></input>
-            <pre id="output"></pre>
-        </div>
-        <div id="markers"></div>
-    	<script src="portal-finder.js"> </script>
-        <script>var endmap = Module();</script>
-	</body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="user-scalable=no">
+    <title>My Little End Gateway</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <canvas id="map"></canvas>
+
+    <form id="seed-form" aria-label="Seed selector">
+      <label for="seed-input">seed</label>
+      <input id="seed-input" type="text" inputmode="numeric" autocomplete="off" aria-label="World seed">
+      <button type="submit">set</button>
+    </form>
+
+    <form id="tp" aria-label="Coordinate teleporter">
+      <button id="coordinate-go" type="submit">tp</button>
+      <select id="coordinate-mode" aria-label="Coordinate type">
+        <option value="block">block</option>
+        <option value="chunk">chunk</option>
+      </select>
+      <label for="coordinate-x">X</label>
+      <input id="coordinate-x" type="text" inputmode="numeric" autocomplete="off" aria-label="X coordinate">
+      <label for="coordinate-z">Z</label>
+      <input id="coordinate-z" type="text" inputmode="numeric" autocomplete="off" aria-label="Z coordinate">
+    </form>
+
+    <div id="options-container">
+      <details id="options">
+        <summary>options</summary>
+        <label>
+          <input id="show-seed-gateways" type="checkbox" checked>
+          show only gateways that can generate on this seed
+        </label>
+        <label>
+          <input id="show-relative-coordinates" type="checkbox">
+          show chunk-relative placement coordinates
+        </label>
+        <label>
+          <input id="show-populating-chunk-gateways" type="checkbox">
+          show gateways that place in the populating chunk (NW)
+        </label>
+        <label>
+          <input id="allow-blocked-chorus" type="checkbox">
+          show gateways requiring blocked chorus flowers
+        </label>
+        <label>
+          <input id="show-closest-gateway-distance" type="checkbox" checked>
+          show distance to closest gateway
+        </label>
+      </details>
+      <a id="readme-link" href="README.md" target="_blank" rel="noopener">README</a>
+    </div>
+
+    <section id="console">
+      <input id="input" type="text" aria-label="Command">
+      <pre id="output"></pre>
+    </section>
+    <div id="markers"></div>
+    <script src="portal-route.js"></script>
+    <script src="portal-gateway.js"></script>
+    <script src="portal-core.js"></script>
+    <script src="portal-scheduler.js"></script>
+    <script src="portal-finder-ui.js"></script>
+  </body>
 </html>
